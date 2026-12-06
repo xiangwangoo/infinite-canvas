@@ -53,42 +53,44 @@
 
 ## 快速开始
 
+需要 Node.js 22 或更新版本、Git 和 pnpm（仓库指定 `12.6.0`）。下面的命令从本公版仓库开始：
+
+```bash
+git clone https://github.com/xiangwangoo/infinite-canvas.git
+cd infinite-canvas
+pnpm install --frozen-lockfile
+```
+
 ### 纯 Web 版
 
-需要 Node.js 22 或更新版本和 pnpm。在本项目根目录运行：
+在仓库根目录运行 `pnpm dev:web`，打开终端显示的地址（默认 `http://localhost:3000`）。首次使用，在右上角「配置」里添加自己的模型渠道、服务地址和 API Key。网页端的配置、项目和资产默认保存在当前浏览器。
+
+### CLI 本地版与 MCP
+
+在仓库根目录运行 `pnpm dev`，打开 `http://127.0.0.1:17371`。本地版默认把数据保存在 `~/.infinite-canvas/workspace`，和纯 Web 版分开。如需指定其他目录或端口：
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm dev:web
+pnpm dev --data-dir ./canvas-workspace --port 17372
 ```
 
-打开终端给出的地址，在右上角「配置」里添加自己的模型渠道。网页端的配置、画布与资产默认保存在当前浏览器，不会随代码同步或自动跨设备同步。
+从本地工作台的「MCP」页面复制连接配置。按 Ctrl+C 停止。这个服务没有登录保护，只在本机使用；需要远程访问时部署下面的纯 Web 版，不要把 CLI 端口直接开放到公网。[MCP 使用说明](apps/docs/content/docs/development/canvas-mcp.mdx)
 
-### 本地版与 MCP
+### 桌面版
 
-安装依赖后，在项目根目录运行：
-
-```bash
-pnpm dev
-```
-
-从本地工作台的「MCP」页面查看连接方式。参见 [CLI 本地版](apps/cli/README.md) 和 [MCP 使用说明](apps/docs/content/docs/development/canvas-mcp.mdx)。本地服务没有登录保护，不要直接开放到公网。
-
-### 构建桌面版
-
-安装依赖后运行 `pnpm build:desktop`，构建后的文件在 `apps/desktop/dist/`。不提供本版安装包下载。
+安装依赖后，运行 `pnpm dev:desktop` 可启动开发版，运行 `pnpm build:desktop` 可为当前平台打包，产物在 `apps/desktop/dist/`。本版尚未发布安装包。
 
 ## 自行部署网页版
 
-仓库包含 [Vercel 配置](vercel.json) 和 [Render 配置](render.yaml)，可用于部署纯 Web 版。部署时选择本版源码，不使用原项目的一键部署链接。
+以下方式都只部署 Web 前端，不包含本地 CLI 服务或外部 MCP。部署不等于跨设备同步：换浏览器时，默认仍需重新配置模型渠道。
 
-也可以从本版源码构建 Docker 镜像。在项目根目录运行：
+| 方式 | 如何部署 |
+| --- | --- |
+| Docker | 在仓库根目录运行 `docker compose -f docker-compose.local.yml up --build -d`，打开 `http://localhost:3000`。停止时在同一目录运行 `docker compose -f docker-compose.local.yml down`。 |
+| Vercel | 导入本公版仓库，以仓库根目录为项目目录，使用随仓库提供的 [vercel.json](vercel.json)。构建成功后访问平台分配的域名。 |
+| Render | 新建 Blueprint 并选择本公版仓库，读取根目录的 [render.yaml](render.yaml)。部署成功后访问平台分配的域名；更新代码后可在面板手动部署。 |
+| 其他静态托管 | 运行 `pnpm build:web`，上传 `apps/web/dist/` 的内容。 |
 
-```bash
-docker compose -f docker-compose.local.yml up --build -d
-```
-
-启动后在本机打开 `http://localhost:3000`。这是你自行部署的实例，画布与素材仍默认保存在访问者的浏览器。
+本仓库没有提供已上线的体验站。Docker、Vercel 和 Render 是自行部署选项，不表示这些环境已完成实机验收。
 
 ## 效果展示
 
