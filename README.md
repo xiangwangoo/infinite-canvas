@@ -17,6 +17,8 @@
 
 无限画布是一个面向图片与视频创作的 AI 工作台。可以把参考图、提示词、生成结果摆在同一张画布上，边对照边迭代。本版本保留原项目的创作能力，主要按日常使用习惯调整了界面和操作流程。
 
+**[在线体验无限画布](https://infinite-canvas-snow.hf-pt-6840.chatgpt.site)** · 无需安装即可打开；AI 生成需配置你自己的模型渠道。
+
 ## 这个版本改了什么
 
 - **首页与画布统一**：统一项目、资产和提示词的入口与操作样式。项目用画布中的第一张图片做封面，双击标题直接改名。
@@ -128,7 +130,7 @@ docker compose -f docker-compose.local.yml up --build -d
 | Render | 新建 Blueprint 并选择本公版仓库，读取根目录的 [render.yaml](render.yaml)。部署成功后访问平台分配的域名；更新代码后可在面板手动部署。 |
 | 其他静态托管 | 运行 `pnpm build:web`，上传 `apps/web/dist/` 的内容。 |
 
-本仓库没有提供已上线的体验站。Docker、Vercel 和 Render 是自行部署选项，不表示这些环境已完成实机验收。
+也可以使用上方的公开体验站。Docker、Vercel 和 Render 是自行部署选项，不表示这些环境已完成实机验收。
 
 ## 效果展示
 
