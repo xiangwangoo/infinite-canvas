@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="#这个版本改了什么">版本特色</a> · <a href="#核心功能">核心功能</a> · <a href="#快速开始">快速开始</a> · <a href="#自行部署网页版">自行部署</a> · <a href="#效果展示">效果展示</a> · <a href="#来源与许可证">来源与许可证</a>
+  <a href="#这个版本改了什么">版本特色</a> · <a href="#核心功能">核心功能</a> · <a href="#技术栈">技术栈</a> · <a href="#快速开始">快速开始</a> · <a href="#自行部署网页版">自行部署</a> · <a href="#效果展示">效果展示</a> · <a href="#来源与许可证">来源与许可证</a>
 </p>
 
 无限画布是一个面向图片与视频创作的 AI 工作台。可以把参考图、提示词、生成结果摆在同一张画布上，边对照边迭代。本版本保留原项目的创作能力，主要按日常使用习惯调整了界面和操作流程。
@@ -42,6 +42,14 @@
 第三方案例可到 [MeiGen 官方图库](https://www.meigen.ai/prompts) 浏览，或通过 [MeiGen 官方 MCP](https://www.meigen.ai/mcp) 搜索。
 
 更多：[原项目功能手册](https://github.com/basketikun/infinite-canvas/blob/main/apps/docs/content/docs/overview/features.mdx) · [本版改动说明](docs/本版改动.md) · [画布节点操作](apps/docs/content/docs/canvas/canvas-node-manual.mdx) · [快捷键](apps/docs/content/docs/canvas/canvas-shortcuts.mdx)
+
+## 技术栈
+
+- **工作台前端**：Vite、React、TypeScript、React Router、Tailwind CSS、Radix UI、Zustand。
+- **CLI 本地服务与桌面端**：Node.js、Express、Model Context Protocol（MCP）SDK；桌面应用使用 Electron。
+- **数据存储**：网页版使用 IndexedDB（localForage），本地版保存到本机工作区。可选 WebDAV 同步和 S3 兼容对象存储（如 Cloudflare R2）；R2 不是默认依赖。
+- **文档站**：Next.js、Fumadocs，与工作台前端分开。
+- **构建与部署**：pnpm 工作区；纯 Web 版可用 Docker + Nginx 部署。
 
 ## 快速开始
 
