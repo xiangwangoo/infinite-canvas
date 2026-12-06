@@ -1,4 +1,15 @@
+<p align="center">
+  <img src="assets/readme/logo.svg" width="96" height="96" alt="无限画布 Logo">
+</p>
+
 <h1 align="center">无限画布</h1>
+
+<p align="center">
+  <a href="https://github.com/xiangwangoo/infinite-canvas/stargazers"><img src="https://img.shields.io/github/stars/xiangwangoo/infinite-canvas?style=flat-square&amp;logo=github" alt="GitHub Stars"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-f97316?style=flat-square" alt="MIT License"></a>
+  <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-7-646cff?style=flat-square&amp;logo=vite&amp;logoColor=white" alt="Vite 7"></a>
+  <a href="https://reactrouter.com/"><img src="https://img.shields.io/badge/React_Router-7-ca4245?style=flat-square&amp;logo=reactrouter&amp;logoColor=white" alt="React Router 7"></a>
+</p>
 
 <p align="center">
   <a href="#这个版本改了什么">版本特色</a> · <a href="#核心功能">核心功能</a> · <a href="#快速开始">快速开始</a> · <a href="#自行部署网页版">自行部署</a> · <a href="#效果展示">效果展示</a> · <a href="#来源与许可证">来源与许可证</a>
