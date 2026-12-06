@@ -61,19 +61,16 @@
 npm install -g pnpm@12.6.0
 ```
 
-已经装好所需版本的 pnpm，可以跳过这一步。接着下载公版源码并安装依赖：
+已经装好所需版本的 pnpm，可以跳过这一步。
+
+### 本地开发（纯 Web 版）
+
+复制下面这组命令，下载公版源码、安装依赖并启动：
 
 ```bash
 git clone https://github.com/xiangwangoo/infinite-canvas.git
 cd infinite-canvas
 pnpm install --frozen-lockfile
-```
-
-### 纯 Web 版
-
-在刚才的终端继续运行：
-
-```bash
 pnpm dev:web
 ```
 
@@ -83,7 +80,7 @@ pnpm dev:web
 
 ### CLI 本地版与 MCP
 
-在仓库根目录运行 `pnpm dev`，打开 `http://127.0.0.1:17371`（也可运行 `pnpm dev --open` 自动打开浏览器）。本公版从源码启动，没有单独发布 npm 包；用原作者的 `npx` 命令启动的是原版。
+完成上面的下载和依赖安装后，停止 Web 服务（Ctrl+C），在同一目录运行 `pnpm dev`。打开 `http://127.0.0.1:17371`（也可运行 `pnpm dev --open` 自动打开浏览器）。本公版从源码启动，没有单独发布 npm 包；用原作者的 `npx` 命令启动的是原版。
 
 本地版默认把数据保存在 `~/.infinite-canvas/workspace`，和纯 Web 版分开。如需指定其他目录或端口：
 
