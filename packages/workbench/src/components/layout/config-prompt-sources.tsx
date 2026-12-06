@@ -127,6 +127,25 @@ export function ConfigPromptSources({ signal }: { signal: AbortSignal }) {
             <div className="mb-4 text-xs text-muted-foreground">开启周期后，页面打开期间会按周期自动拉取所有启用的来源。</div>
 
             <div className="space-y-2">
+                {!sources.some((source) => source.name.startsWith("MeiGen")) && (
+                    <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border px-4 py-3">
+                        <div className="min-w-0 flex-[1_1_220px]">
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm font-semibold">MeiGen · 提示词图库</span>
+                                <span className="generation-wait-tag shrink-0">官方入口</span>
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground">在 MeiGen 浏览和搜索原始作品；公版不缓存或打包该图库。</p>
+                        </div>
+                        <div className="ml-auto flex max-w-full flex-wrap justify-end gap-2">
+                            <Button asChild variant="outline" size="xs">
+                                <a href="https://www.meigen.ai/prompts" target="_blank" rel="noreferrer">打开图库</a>
+                            </Button>
+                            <Button asChild variant="outline" size="xs">
+                                <a href="https://www.meigen.ai/mcp" target="_blank" rel="noreferrer">官方 MCP</a>
+                            </Button>
+                        </div>
+                    </div>
+                )}
                 {sources.map((source) => {
                     const status = statusQuery.data?.[source.id];
                     const busy = refreshingSources.includes(source);

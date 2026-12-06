@@ -41,7 +41,7 @@
 - **提示词库**：支持浏览、分类、预览和添加到画布，也支持标准 JSON 自定义来源和本地缓存。公版保留功能与来源配置，不打包另外收集的第三方图库数据。
 - **资产管理**：按生成历史、我的保存、我的上传管理图片和视频。支持文件夹、批量下载、视频悬停播放，以及从资产直接插入画布。
 
-第三方案例可到 [MeiGen 官方图库](https://www.meigen.ai/prompts) 浏览，或通过 [MeiGen 官方 MCP](https://www.meigen.ai/mcp) 搜索。
+在「配置 → 提示词来源」里也能直接打开 MeiGen。第三方案例可到 [MeiGen 官方图库](https://www.meigen.ai/prompts) 浏览，或通过 [MeiGen 官方 MCP](https://www.meigen.ai/mcp) 搜索。
 
 更多：[原项目功能手册](https://github.com/basketikun/infinite-canvas/blob/main/apps/docs/content/docs/overview/features.mdx) · [本版改动说明](docs/本版改动.md) · [画布节点操作](apps/docs/content/docs/canvas/canvas-node-manual.mdx) · [快捷键](apps/docs/content/docs/canvas/canvas-shortcuts.mdx)
 
