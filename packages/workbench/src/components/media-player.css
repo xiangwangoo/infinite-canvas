@@ -1,0 +1,76 @@
+.canvas-video-progress {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 16px;
+    margin: 0;
+    background: transparent;
+}
+
+.canvas-video-progress::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(to right, #fff 0 var(--video-progress), rgb(255 255 255 / 50%) var(--video-progress) 100%);
+}
+
+.canvas-video-progress::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 8px;
+    height: 8px;
+    margin-top: -2.5px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.canvas-video-progress::-moz-range-track {
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(to right, #fff 0 var(--video-progress), rgb(255 255 255 / 50%) var(--video-progress) 100%);
+}
+
+.canvas-video-progress::-moz-range-thumb {
+    width: 8px;
+    height: 8px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.canvas-video-volume {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    background: transparent;
+}
+
+.canvas-video-volume::-webkit-slider-runnable-track {
+    width: 3px;
+    border-radius: 999px;
+    background: linear-gradient(to top, #fff 0 var(--video-volume), rgb(255 255 255 / 50%) var(--video-volume) 100%);
+}
+
+.canvas-video-volume::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 8px;
+    height: 8px;
+    margin-left: -2.5px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.canvas-video-volume::-moz-range-track {
+    width: 3px;
+    border-radius: 999px;
+    background: linear-gradient(to top, #fff 0 var(--video-volume), rgb(255 255 255 / 50%) var(--video-volume) 100%);
+}
+
+.canvas-video-volume::-moz-range-thumb {
+    width: 8px;
+    height: 8px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+}
