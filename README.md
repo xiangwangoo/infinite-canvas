@@ -101,9 +101,22 @@ pnpm dev --data-dir ./canvas-workspace --port 17372
 
 以下方式都只部署 Web 前端，不包含本地 CLI 服务或外部 MCP。部署不等于跨设备同步：换浏览器时，默认仍需重新配置模型渠道。
 
+### 在自己电脑上用 Docker 运行
+
+如果你已经装了 Docker 和 Compose，可以走这条路线，不需要在宿主机另外装 Node.js 或 pnpm。首次运行时：
+
+```bash
+git clone https://github.com/xiangwangoo/infinite-canvas.git
+cd infinite-canvas
+docker compose -f docker-compose.local.yml up --build -d
+```
+
+已下载仓库的话，进入项目目录后直接运行最后一行。这里指定本仓库的 Compose 文件，从本版源码构建，而不是直接拉原项目的镜像。启动后访问 `http://localhost:3000`，按上面的方式添加自己的模型渠道。停止时运行 `docker compose -f docker-compose.local.yml down`。
+
+### 部署到托管平台
+
 | 方式 | 如何部署 |
 | --- | --- |
-| Docker | 在仓库根目录运行 `docker compose -f docker-compose.local.yml up --build -d`，打开 `http://localhost:3000`。停止时在同一目录运行 `docker compose -f docker-compose.local.yml down`。 |
 | Vercel | 导入本公版仓库，以仓库根目录为项目目录，使用随仓库提供的 [vercel.json](vercel.json)。构建成功后访问平台分配的域名。 |
 | Render | 新建 Blueprint 并选择本公版仓库，读取根目录的 [render.yaml](render.yaml)。部署成功后访问平台分配的域名；更新代码后可在面板手动部署。 |
 | 其他静态托管 | 运行 `pnpm build:web`，上传 `apps/web/dist/` 的内容。 |
