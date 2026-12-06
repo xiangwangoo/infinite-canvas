@@ -23,6 +23,8 @@
 - **对话与 Agent**：在创作页或画布中使用助手；CLI 本地版还支持通过 MCP 连接外部 Agent。
 - **插件**：可扩展画布节点和工具。仓库已包含 3D 工作区等插件。
 
+提示词功能随代码发布。第三方案例可从 [MeiGen 官方图库](https://www.meigen.ai/prompts) 查找，也可使用 [官方 MCP](https://www.meigen.ai/mcp) 搜索。第三方图库的图片与提示词不会打包在仓库中。
+
 更多：[画布节点操作](apps/docs/content/docs/canvas/canvas-node-manual.mdx) · [快捷键](apps/docs/content/docs/canvas/canvas-shortcuts.mdx)
 
 ## 快速开始
