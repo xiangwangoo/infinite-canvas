@@ -53,7 +53,15 @@
 
 ## 快速开始
 
-需要 Node.js 22 或更新版本、Git 和 pnpm（仓库指定 `12.6.0`）。下面的命令从本公版仓库开始：
+**第一次用，选纯 Web 版。** 它在你的电脑上启动，浏览器里打开即可，不用部署服务器。要用 Codex 或 Claude Code 操作画布，再选 CLI 本地版；想打包成独立应用，再看桌面版。
+
+先安装 [Node.js](https://nodejs.org/)（22 或更高版本）和 [Git](https://git-scm.com/)。然后打开终端（Windows 用 PowerShell，macOS 用「终端」），一行一行运行：
+
+```bash
+npm install -g pnpm@12.6.0
+```
+
+已经装好所需版本的 pnpm，可以跳过这一步。接着下载公版源码并安装依赖：
 
 ```bash
 git clone https://github.com/xiangwangoo/infinite-canvas.git
@@ -63,11 +71,21 @@ pnpm install --frozen-lockfile
 
 ### 纯 Web 版
 
-在仓库根目录运行 `pnpm dev:web`，打开终端显示的地址（默认 `http://localhost:3000`）。首次使用，在右上角「配置」里添加自己的模型渠道、服务地址和 API Key。网页端的配置、项目和资产默认保存在当前浏览器。
+在刚才的终端继续运行：
+
+```bash
+pnpm dev:web
+```
+
+看到终端里的本地地址后，用浏览器打开它（默认是 `http://localhost:3000`）。保持终端开着，关掉服务后这个地址就不能访问。打开后可以先建画布；要使用 AI 生成，再到右上角「配置」填入你自己的模型渠道、服务地址和 API Key。网页端的配置、项目和资产默认保存在当前浏览器。
+
+如果系统提示找不到 `node`、`git` 或 `pnpm`，确认对应工具已安装，再关掉终端重新打开。如果默认端口被占用，以终端实际输出的地址为准。
 
 ### CLI 本地版与 MCP
 
-在仓库根目录运行 `pnpm dev`，打开 `http://127.0.0.1:17371`。本地版默认把数据保存在 `~/.infinite-canvas/workspace`，和纯 Web 版分开。如需指定其他目录或端口：
+在仓库根目录运行 `pnpm dev`，打开 `http://127.0.0.1:17371`（也可运行 `pnpm dev --open` 自动打开浏览器）。本公版从源码启动，没有单独发布 npm 包；用原作者的 `npx` 命令启动的是原版。
+
+本地版默认把数据保存在 `~/.infinite-canvas/workspace`，和纯 Web 版分开。如需指定其他目录或端口：
 
 ```bash
 pnpm dev --data-dir ./canvas-workspace --port 17372
