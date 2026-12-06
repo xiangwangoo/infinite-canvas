@@ -29,14 +29,19 @@
 
 ## 核心功能
 
-- **画布编排**：多项目、节点拖拽与连线、缩放、小地图、导入与导出。
-- **AI 创作**：配置自己的模型渠道，按模型能力进行图片、视频和音频生成。生成结果可放回画布，继续作为参考。
-- **对话与 Agent**：在创作页或画布中使用助手；CLI 本地版还支持通过 MCP 连接外部 Agent。
-- **插件**：可扩展画布节点和工具。仓库已包含 3D 工作区等插件。
+- **无限画布**：管理多个项目；在同一画布上摆放文字、图片、视频和音频节点，拖拽、缩放、编组并连接上下游。支持小地图、撤销重做和画布导入导出。
+- **AI 创作**：使用自己配置的模型渠道做文生图、图生图、参考图编辑、文本问答、视频和音频生成。具体能力取决于所选模型。
+- **画布助手**：围绕选中节点和上游素材对话或生图，把生成的文字和图片插回当前画布，继续编辑或作为参考。
+- **MCP 画布工具**：CLI 本地版和桌面版可连接 Codex、Claude Code 等外部 Agent。右侧助手则用配置好的文本模型操作当前画布；纯 Web 版不接外部 MCP。
+- **Codex App 插件**：仓库保留了连接本地画布的插件配置。可以直接使用本版的 MCP 连接方式；插件自带的安装流程仍指向原作者发布的 CLI，不等于安装这个公版分支。
+- **插件系统**：在设置里从市场安装、更新和管理插件，也可上传插件包。项目包含 3D 工作区；开发自己的节点、页面或导航，可从[本仓库的插件模板](plugins/template)开始。
+- **自定义模型调用**：按模型选择内置调用协议，也可以导入或编写调用脚本，把自己的接口接到生图、视频等生成流程。
+- **提示词库**：支持浏览、分类、预览和添加到画布，也支持标准 JSON 自定义来源和本地缓存。公版保留功能与来源配置，不打包另外收集的第三方图库数据。
+- **资产管理**：按生成历史、我的保存、我的上传管理图片和视频。支持文件夹、批量下载、视频悬停播放，以及从资产直接插入画布。
 
-提示词功能随代码发布。第三方案例可从 [MeiGen 官方图库](https://www.meigen.ai/prompts) 查找，也可使用 [官方 MCP](https://www.meigen.ai/mcp) 搜索。第三方图库的图片与提示词不会打包在仓库中。
+第三方案例可到 [MeiGen 官方图库](https://www.meigen.ai/prompts) 浏览，或通过 [MeiGen 官方 MCP](https://www.meigen.ai/mcp) 搜索。
 
-更多：[画布节点操作](apps/docs/content/docs/canvas/canvas-node-manual.mdx) · [快捷键](apps/docs/content/docs/canvas/canvas-shortcuts.mdx)
+更多：[原项目功能手册](https://github.com/basketikun/infinite-canvas/blob/main/apps/docs/content/docs/overview/features.mdx) · [本版改动说明](docs/本版改动.md) · [画布节点操作](apps/docs/content/docs/canvas/canvas-node-manual.mdx) · [快捷键](apps/docs/content/docs/canvas/canvas-shortcuts.mdx)
 
 ## 快速开始
 
