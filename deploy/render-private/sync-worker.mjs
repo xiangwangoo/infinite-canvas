@@ -60,7 +60,7 @@ export default {
                 const type = request.headers.get("Content-Type");
                 if (type) headers.set("Content-Type",type);
                 const reply = await fetch("https://apihub.agnes-ai.com"+upstream+new URL(request.url).search,
-                    {method:request.method,headers,body:request.method==="POST"?request.body:undefined,redirect:"manual"});
+                    {method:request.method,headers,...(request.method==="POST"?{body:request.body,duplex:"half"}:{}),redirect:"manual"});
                 if (reply.status >= 300 && reply.status < 400) return result(null,502);
                 return result(reply.body,reply.status,{"Content-Type":reply.headers.get("Content-Type")??"application/json"});
             }
