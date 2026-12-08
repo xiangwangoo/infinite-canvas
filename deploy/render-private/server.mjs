@@ -14,7 +14,8 @@ const { APP_ORIGIN, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, OWNER_UID, SESSION_E
 const MAX = 50 * 1024 * 1024;
 const COOKIE = '__Host-canvas-session';
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-const validKey = (x) => /^[0-9a-f]{64}$/.test(x || '');
+const validKey = (x) => /^[A-Za-z0-9+/_=-]{32,128}$/.test(x || '');
+const derive = (value, scope) => createHash('sha256').update(scope).update('\0').update(value).digest('hex');
 const ready = !!(APP_ORIGIN && /^https:\/\/[^/]+$/.test(APP_ORIGIN) && /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(SUPABASE_URL || '') &&
   SUPABASE_PUBLISHABLE_KEY && uuid.test(OWNER_UID || '') && validKey(SESSION_ENCRYPTION_KEY) && validKey(CANVAS_CONFIG_ENCRYPTION_KEY));
 const cacheHeaders = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' };
@@ -26,14 +27,14 @@ const redirect = (path, headers={}) => empty(303,{Location:path,...headers});
 const loginHtml = (error=false) => new Response(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>无限画布 · 私用版</title><style>body{font:16px system-ui;background:#151515;color:#ebebeb;display:grid;place-items:center;min-height:95vh}main{width:min(22rem,88vw)}input,button{font:inherit;box-sizing:border-box;width:100%;padding:12px;margin:6px 0 15px;border:1px solid #666;background:#252525;color:#fff;border-radius:8px}button{background:#e9e9e9;color:#1a1a1a}p{color:#ccc}</style><main><h1>无限画布</h1><p>私用版，仅限本人登录。</p>${error?'<p role="alert">暂时无法登录，请检查账号和密码后重试。</p>':''}<form method="post" action="/_auth/login"><label>邮箱<input name="email" type="email" autocomplete="username" maxlength="254" required></label><label>密码<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label><button>登录</button></form></main></html>`,{status:error?401:200,headers:{...cacheHeaders,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"}});
 const cookie = (value, maxAge) => `${COOKIE}=${value}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
 const encodeSession = value => {
-  const iv=randomBytes(12); const c=createCipheriv('aes-256-gcm',Buffer.from(SESSION_ENCRYPTION_KEY,'hex'),iv);
+  const iv=randomBytes(12); const c=createCipheriv('aes-256-gcm',Buffer.from(derive(SESSION_ENCRYPTION_KEY,'canvas-render-sessions'),'hex'),iv);
   c.setAAD(Buffer.from(APP_ORIGIN)); return Buffer.concat([iv,c.update(JSON.stringify(value)),c.final(),c.getAuthTag()]).toString('base64url');
 };
 const readSession = headers => {
   const value=headers.get('cookie')?.split(';').map(x=>x.trim()).find(x=>x.startsWith(COOKIE+'='))?.split('=')[1];
   if(!value || value.length>6000 || !/^[A-Za-z0-9_-]+$/.test(value)) return null;
   try {
-    const b=Buffer.from(value,'base64url'), d=createDecipheriv('aes-256-gcm',Buffer.from(SESSION_ENCRYPTION_KEY,'hex'),b.subarray(0,12));
+    const b=Buffer.from(value,'base64url'), d=createDecipheriv('aes-256-gcm',Buffer.from(derive(SESSION_ENCRYPTION_KEY,'canvas-render-sessions'),'hex'),b.subarray(0,12));
     d.setAAD(Buffer.from(APP_ORIGIN)); d.setAuthTag(b.subarray(-16));
     const s=JSON.parse(Buffer.concat([d.update(b.subarray(12,-16)),d.final()]).toString('utf8'));
     return s.uid===OWNER_UID && s.until>Date.now() && typeof s.access==='string' && typeof s.refresh==='string' ? s : null;
@@ -64,7 +65,7 @@ const bundleRoot = token => {
   if (!contentRootPromise) contentRootPromise=(async()=>{
     const dir=await fs.mkdtemp(join(tmpdir(),'canvas-render-'));
     try {
-      const r=await provider(objectPath(OWNER_UID+'/build/app.tgz'),token);
+      const r=await provider(objectPath(OWNER_UID+'/build/canvas-render-private-app.tgz'),token);
       if(!r.ok || !r.body) throw Error('bundle not available');
       const archive=join(dir,'app.tgz');
       const out=new (await import('node:fs')).WriteStream(archive,{mode:0o600});
@@ -193,7 +194,7 @@ async function handle(request,ip) {
     headers.set('oai-authenticated-user-id',s.uid);
     const opts={method:request.method,headers,...(!['GET','HEAD'].includes(request.method)?{body:request.body,duplex:'half'}:{})};
     const trusted=new Request(request.url,opts);
-    response=await worker.fetch(trusted,{CANVAS_CONFIG_ENCRYPTION_KEY,CANVAS_VAULT:vault(s.access)});
+    response=await worker.fetch(trusted,{CANVAS_CONFIG_ENCRYPTION_KEY:derive(CANVAS_CONFIG_ENCRYPTION_KEY,'canvas-render-config'),CANVAS_VAULT:vault(s.access)});
   } else response=await serve(request,s.access);
   if(fresh)response.headers.set('Set-Cookie',fresh);
   return response;
