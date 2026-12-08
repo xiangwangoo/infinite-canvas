@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { isIP } from 'node:net';
 import fs from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID, createHash } from 'node:crypto';
@@ -24,7 +25,8 @@ const mime = file => types[extname(file)] || 'application/octet-stream';
 const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{'Content-Type':'application/json', ...cacheHeaders}});
 const empty = (status, headers={}) => new Response(null, {status,headers:{...cacheHeaders,...headers}});
 const redirect = (path, headers={}) => empty(303,{Location:path,...headers});
-const loginHtml = (error=false) => new Response(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>无限画布 · 私用版</title><style>body{font:16px system-ui;background:#151515;color:#ebebeb;display:grid;place-items:center;min-height:95vh}main{width:min(22rem,88vw)}input,button{font:inherit;box-sizing:border-box;width:100%;padding:12px;margin:6px 0 15px;border:1px solid #666;background:#252525;color:#fff;border-radius:8px}button{background:#e9e9e9;color:#1a1a1a}p{color:#ccc}</style><main><h1>无限画布</h1><p>私用版，仅限本人登录。</p>${error?'<p role="alert">暂时无法登录，请检查账号和密码后重试。</p>':''}<form method="post" action="/_auth/login"><label>邮箱<input name="email" type="email" autocomplete="username" maxlength="254" required></label><label>密码<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label><button>登录</button></form></main></html>`,{status:error?401:200,headers:{...cacheHeaders,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"}});
+const messages = { invalid:'无法登录，请检查画布账号和密码后重试。', limited:'登录尝试次数过多，请稍等几分钟再试，不用反复点击。', unavailable:'登录服务暂时连不上，请稍后再试。' };
+const loginHtml = (error, status=200, retry) => new Response(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>无限画布 · 私用版</title><style>body{font:16px system-ui;background:#151515;color:#ebebeb;display:grid;place-items:center;min-height:95vh}main{width:min(22rem,88vw)}input,button{font:inherit;box-sizing:border-box;width:100%;padding:12px;margin:6px 0 15px;border:1px solid #666;background:#252525;color:#fff;border-radius:8px}button{background:#e9e9e9;color:#1a1a1a}p{color:#ccc}</style><main><h1>无限画布</h1><p>私用版，仅限本人登录。</p>${error?'<p role="alert">'+messages[error]+'</p>':''}<form method="post" action="/_auth/login"><label>邮箱<input name="email" type="email" autocomplete="username" maxlength="254" required></label><label>密码<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label><button>登录</button></form></main></html>`,{status,headers:{...cacheHeaders,...(retry?{'Retry-After':String(retry)}:{}),'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"}});
 const cookie = (value, maxAge) => `${COOKIE}=${value}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
 const encodeSession = value => {
   const iv=randomBytes(12); const c=createCipheriv('aes-256-gcm',Buffer.from(derive(SESSION_ENCRYPTION_KEY,'canvas-render-sessions'),'hex'),iv);
@@ -43,7 +45,10 @@ const readSession = headers => {
 const provider = (path, token, init={}) => fetch(SUPABASE_URL+path,{...init,redirect:'error',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,...(token?{Authorization:'Bearer '+token}:{}),...init.headers},signal:init.signal || AbortSignal.timeout(40000)});
 const login = async (body, mode) => {
   const r=await provider('/auth/v1/token?grant_type='+mode,null,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(!r.ok) return null;
+  if(!r.ok) {
+    if (mode==='password' && (r.status===429 || r.status>=500 || r.status===401 || r.status===403)) throw Object.assign(Error('auth provider rejected request'),{status:r.status});
+    return null;
+  }
   const j=await r.json();
   if(j.user?.id!==OWNER_UID || !j.access_token || !j.refresh_token || !Number.isFinite(j.expires_in)) return null;
   return {uid:OWNER_UID,access:j.access_token,refresh:j.refresh_token,expiry:Date.now()+j.expires_in*1000,until:Date.now()+7*86400000};
@@ -154,11 +159,11 @@ const attempts=new Map();
 const allow = ip => {
   const k=ip||'unknown', now=Date.now();
   if(attempts.size>1000)for(const [p,a] of attempts){if(a.until<now)attempts.delete(p);}
-  if(attempts.size>2000&&!attempts.has(k))return false;
+  if(attempts.size>2000&&!attempts.has(k))return 60;
   const last=attempts.get(k);
-  if(last?.until>now){if(last.count>=12)return false;last.count++;}
+  if(last?.until>now){if(last.count>=12)return Math.ceil((last.until-now)/1000);last.count++;}
   else attempts.set(k,{count:1,until:now+10*60*1000});
-  return true;
+  return 0;
 };
 async function handle(request,ip) {
   const path=new URL(request.url).pathname;
@@ -169,12 +174,20 @@ async function handle(request,ip) {
   if(path==='/_auth/login'){
     if(request.method==='GET')return loginHtml();
     if(request.method!=='POST' || !reqLimit(request,4096) || !request.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded'))return empty(400);
-    if(!allow(ip))return empty(429,{'Retry-After':'600'});
+    const retry=allow(ip);
+    if(retry){console.warn('canvas_login local_rate_limited');return loginHtml('limited',429,retry);}
     const p=new URLSearchParams((await bounded(request.body,4096)).toString('utf8'));
     const email=p.get('email'),password=p.get('password');
-    if(!email||email.length>254||!password||password.length>256)return loginHtml(true);
-    const s=await login({email,password},'password').catch(()=>null);
-    return s?redirect('/',{'Set-Cookie':cookie(encodeSession(s),7*86400)}):loginHtml(true);
+    if(!email||email.length>254||!password||password.length>256)return loginHtml('invalid',401);
+    try {
+      const s=await login({email,password},'password');
+      if(!s){console.info('canvas_login rejected');return loginHtml('invalid',401);}
+      console.info('canvas_login accepted');
+      return redirect('/',{'Set-Cookie':cookie(encodeSession(s),7*86400)});
+    } catch(e) {
+      console.warn('canvas_login upstream_'+(e.status||'unreachable'));
+      return e.status===429?loginHtml('limited',429,60):loginHtml('unavailable',503);
+    }
   }
   const api=path.startsWith('/api/')||path.startsWith('/__agnes/');
   let s=readSession(request.headers),fresh;
@@ -204,7 +217,10 @@ const server=http.createServer(async(req,res)=>{
     if(!req.url?.startsWith('/')||req.url.startsWith('//')){res.writeHead(400).end();return;}
     const body=!['GET','HEAD'].includes(req.method) ? Readable.toWeb(req):undefined;
     const request=new Request((APP_ORIGIN||'https://localhost')+req.url,{method:req.method,headers:req.headers,...(body?{body,duplex:'half'}:{})});
-    const ip=String(req.headers['x-forwarded-for']||'').split(',').at(-1)?.trim()||req.socket.remoteAddress;
+    // On Render public ingress Cloudflare sets the client address. Never take the caller-controlled left edge of XFF.
+    const edgeIP=String(req.headers['cf-connecting-ip']||'').trim();
+    const appendedIP=String(req.headers['x-forwarded-for']||'').split(',').at(-1)?.trim();
+    const ip=isIP(edgeIP)?edgeIP:isIP(appendedIP)?appendedIP:req.socket.remoteAddress;
     const response=await handle(request,ip);
     res.writeHead(response.status,Object.fromEntries(response.headers));
     if(response.body && req.method!=='HEAD')await pipeline(Readable.fromWeb(response.body),res);
