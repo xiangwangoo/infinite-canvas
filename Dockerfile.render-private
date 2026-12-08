@@ -1,0 +1,7 @@
+FROM node:24-bookworm-slim
+WORKDIR /app
+COPY deploy/render-private/ ./deploy/render-private/
+ENV PORT=3000
+EXPOSE 3000
+USER node
+CMD ["node","deploy/render-private/server.mjs"]
