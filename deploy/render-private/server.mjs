@@ -18,7 +18,7 @@ const validKey = (x) => /^[A-Za-z0-9+/_=-]{32,128}$/.test(x || '');
 const derive = (value, scope) => createHash('sha256').update(scope).update('\0').update(value).digest('hex');
 const ready = !!(APP_ORIGIN && /^https:\/\/[^/]+$/.test(APP_ORIGIN) && /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(SUPABASE_URL || '') &&
   SUPABASE_PUBLISHABLE_KEY && uuid.test(OWNER_UID || '') && validKey(SESSION_ENCRYPTION_KEY) && validKey(CANVAS_CONFIG_ENCRYPTION_KEY));
-const cacheHeaders = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' };
+const cacheHeaders = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY' };
 const types = { '.js':'text/javascript', '.css':'text/css', '.html':'text/html; charset=utf-8', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.gif':'image/gif', '.ico':'image/x-icon', '.woff':'font/woff', '.woff2':'font/woff2', '.wasm':'application/wasm' };
 const mime = file => types[extname(file)] || 'application/octet-stream';
 const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{'Content-Type':'application/json', ...cacheHeaders}});
